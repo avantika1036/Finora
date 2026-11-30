@@ -32,6 +32,7 @@ import AddRecurring from "./screens/AddRecurring";
 import Categories from "./screens/Categories";
 import AddCategory from "./screens/AddCategory";
 import Insights from "./screens/Insights";
+import NotificationsScreen from "./screens/Notifications";
 import ImportCsv from "./screens/ImportCsv";
 import Currencies from "./screens/Currencies";
 import { brandGradient, c } from "./theme";
@@ -125,6 +126,7 @@ function Root() {
     <Stack.Screen name="Goals" component={Goals} options={{ ...modal, title: "Savings goals" }}/>
     <Stack.Screen name="AddGoal" component={AddGoal} options={{ ...modal, title: "Savings goal" }}/>
     <Stack.Screen name="Recurring" component={Recurring} options={{ ...modal, title: "Recurring payments" }}/>
+    <Stack.Screen name="Notifications" component={NotificationsScreen} options={{ ...modal, title: "Notifications" }}/>
     <Stack.Screen name="AddRecurring" component={AddRecurring} options={{ ...modal, title: "Recurring item" }}/>
     <Stack.Screen name="Categories" component={Categories} options={{ ...modal, title: "Categories" }}/>
     <Stack.Screen name="AddCategory" component={AddCategory} options={{ ...modal, title: "Custom category" }}/>

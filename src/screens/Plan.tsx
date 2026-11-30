@@ -13,6 +13,7 @@ const links = [
   { route: "Budgets", title: "Monthly budgets", subtitle: "Set spending limits by category", icon: "speedometer-outline", color: "#FBBF24" },
   { route: "Goals", title: "Savings goals", subtitle: "Track progress towards something important", icon: "flag-outline", color: "#34D399" },
   { route: "Recurring", title: "Recurring payments", subtitle: "Keep regular bills and income organised", icon: "calendar-outline", color: "#A78BFA" },
+  { route: "Notifications", title: "Notifications", subtitle: "See scheduled payment reminders on this device", icon: "notifications-outline", color: "#F472B6" },
   { route: "Categories", title: "Categories", subtitle: "Make transaction categories your own", icon: "grid-outline", color: "#FB923C" },
 ];
 
