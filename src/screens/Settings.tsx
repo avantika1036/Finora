@@ -195,7 +195,6 @@ export default function Settings() {
           <IconTile name="person-outline" color="#8B7CFA" size={44}/>
           <View style={{ flex: 1, gap: 3 }}>
             <Text style={{ color: c.text, fontSize: 16, fontWeight: "700" }}>Profile</Text>
-            <Text style={{ color: c.muted, fontSize: 12 }}>Used for your greeting on Home.</Text>
           </View>
         </View>
         <TextInput

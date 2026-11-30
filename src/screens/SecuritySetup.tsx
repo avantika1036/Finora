@@ -110,7 +110,7 @@ export default function SecuritySetup({ onFinish }: { onFinish: () => void }) {
 
   const title = step === "profile" ? "Welcome to Finora" : step === "create" ? "Create your PIN" : step === "confirm" ? "Confirm your PIN" : "Biometric unlock";
   const subtitle = step === "profile"
-    ? "Enter your name — it's used for your greeting."
+    ? "What should we call you?"
     : step === "create"
     ? "Use a six-digit PIN to lock Finora. You'll enter it each time you open the app."
     : step === "confirm"
