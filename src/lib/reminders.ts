@@ -1,7 +1,37 @@
 import * as Notifications from "expo-notifications";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
 import { RecurringItem } from "../types";
 import { c } from "../theme";
+
+const ALERT_LOG_KEY = "@finora_notification_log";
+const ALERT_LOG_LIMIT = 50;
+
+export type NotificationLogEntry = { id: string; title: string; body: string; at: number };
+
+/** Appends a fired alert to the on-device history shown in the Notifications screen. */
+export async function logNotification(title: string, body: string) {
+  try {
+    const raw = await AsyncStorage.getItem(ALERT_LOG_KEY);
+    const entries: NotificationLogEntry[] = raw ? JSON.parse(raw) : [];
+    entries.unshift({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, title, body, at: Date.now() });
+    await AsyncStorage.setItem(ALERT_LOG_KEY, JSON.stringify(entries.slice(0, ALERT_LOG_LIMIT)));
+  } catch {
+    // History logging must never break notifications.
+  }
+}
+
+export async function getNotificationLog(): Promise<NotificationLogEntry[]> {
+  try {
+    const raw = await AsyncStorage.getItem(ALERT_LOG_KEY);
+    const entries = raw ? JSON.parse(raw) : [];
+    return Array.isArray(entries) ? entries : [];
+  } catch {
+    return [];
+  }
+}
+
+export const clearNotificationLog = () => AsyncStorage.removeItem(ALERT_LOG_KEY);
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -58,6 +88,7 @@ export async function notifyBudgetAlert(categoryName: string, spent: number, lim
       },
       trigger: null,
     });
+    await logNotification("Budget exceeded", `${categoryName}: ${spent.toFixed(2)} spent of ${limit.toFixed(2)} this month.`);
   } catch {
     // Notification failures must never break the ledger.
   }

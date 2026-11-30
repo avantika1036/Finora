@@ -110,7 +110,7 @@ export default function SecuritySetup({ onFinish }: { onFinish: () => void }) {
 
   const title = step === "name" ? "What's your name?" : step === "create" ? "Create your PIN" : step === "confirm" ? "Confirm your PIN" : "Biometric unlock";
   const subtitle = step === "name"
-    ? "Finora will greet you by name on Home. It's stored only on this device."
+    ? "Make Finora feel like yours."
     : step === "create"
       ? "Use a six-digit PIN to lock Finora. You'll enter it each time you open the app."
       : step === "confirm"
@@ -149,6 +149,7 @@ export default function SecuritySetup({ onFinish }: { onFinish: () => void }) {
                 <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "700" }}>Continue</Text>
               </LinearGradient>
             </Pressable>
+            <View style={{ height: 60 }} />
           </> : step !== "biometric" ? <>
             <View style={{ flexDirection: "row", gap: 14, marginTop: 28, height: 14 }}>
               {Array.from({ length: 6 }).map((_, index) => (
