@@ -22,7 +22,8 @@ const csvCell = (value: string | number) => {
 
 export default function Settings() {
   const nav = useNavigation<any>();
-  const { data, themeMode, setThemeMode, setUnlocked, pinEnabled, setPinEnabled, biometricEnabled, setBiometricEnabled, reset, replaceData } = useStore();
+  const { data, themeMode, setThemeMode, setUnlocked, pinEnabled, setPinEnabled, biometricEnabled, setBiometricEnabled, reset, replaceData, setDisplayName } = useStore();
+  const [nameInput, setNameInput] = useState(data.displayName ?? "");
   const [securityAction, setSecurityAction] = useState<"none" | "enable" | "change" | "disable">("none");
   const [currentPin, setCurrentPin] = useState("");
   const [newPin, setNewPin] = useState("");
@@ -31,6 +32,8 @@ export default function Settings() {
   const [backupBusy, setBackupBusy] = useState(false);
   const [backupRecoveryKey, setBackupRecoveryKey] = useState("");
   const [restoreKey, setRestoreKey] = useState("");
+
+  useEffect(() => { setNameInput(data.displayName ?? ""); }, [data.displayName]);
 
   useEffect(() => {
     let active = true;
@@ -186,6 +189,29 @@ export default function Settings() {
         <Text style={{ color: c.text, fontSize: 28, fontWeight: "700" }}>Settings</Text>
         <Text style={{ color: c.muted, fontSize: 13, marginTop: 4 }}>Make Finora work the way you prefer.</Text>
       </View>
+
+      <Card style={{ gap: 14, padding: 18 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <IconTile name="person-outline" color="#8B7CFA" size={44}/>
+          <View style={{ flex: 1, gap: 3 }}>
+            <Text style={{ color: c.text, fontSize: 16, fontWeight: "700" }}>Profile</Text>
+            <Text style={{ color: c.muted, fontSize: 12 }}>Used for your greeting on Home.</Text>
+          </View>
+        </View>
+        <TextInput
+          value={nameInput}
+          onChangeText={setNameInput}
+          onEndEditing={() => setDisplayName(nameInput)}
+          onSubmitEditing={() => setDisplayName(nameInput)}
+          placeholder="Your name (optional)"
+          placeholderTextColor={c.faint}
+          autoCapitalize="words"
+          autoCorrect={false}
+          maxLength={40}
+          returnKeyType="done"
+          style={{ height: 50, borderRadius: 14, backgroundColor: c.cardAlt, borderWidth: 1, borderColor: c.border, color: c.text, paddingHorizontal: 14, fontSize: 15 }}
+        />
+      </Card>
 
       <Card style={{ gap: 14, padding: 18 }}>
         <Pressable onPress={() => nav.navigate("Currencies")} accessibilityRole="button" style={{ gap: 12 }}>

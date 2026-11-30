@@ -53,6 +53,8 @@ export type Budget = { id: string; categoryId: string; amount: number; month: st
 export type Goal = { id: string; name: string; targetAmount: number; savedAmount: number; targetDate?: string; color: string };
 
 export type Data = {
+  /** Optional display name used for the home greeting. */
+  displayName?: string;
   accounts: Account[];
   txns: Txn[];
   categories: Category[];

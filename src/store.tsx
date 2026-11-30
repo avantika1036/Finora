@@ -76,6 +76,7 @@ export const normaliseData = (raw: any): Data => {
         }))
     : [];
   return {
+    displayName: typeof raw?.displayName === "string" && raw.displayName.trim() ? raw.displayName.trim().slice(0, 40) : undefined,
     accounts,
     txns,
     categories: [...categoryMap.values()],
@@ -128,6 +129,7 @@ type Ctx = {
   toggleRecurring: (id: string) => void;
   recordRecurring: (id: string) => void;
   replaceData: (data: Data) => void;
+  setDisplayName: (name: string) => void;
   reset: () => void;
   balanceOf: (a: Account) => number;
   netWorth: number;
@@ -313,6 +315,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const txn: Txn = { id: uid(), accountId: item.accountId, categoryId: item.categoryId, kind: item.kind, amount: item.amount, note: item.title, date: due.toISOString() };
       return { ...d, txns: [txn, ...d.txns], recurring: d.recurring.map((r) => r.id === id ? { ...r, nextDate: advanceDate(r.nextDate, r.frequency, r.anchorDay) } : r) };
     }),
+    setDisplayName: (name) => setData((d) => ({ ...d, displayName: name.trim().slice(0, 40) || undefined })),
     replaceData: (next) => {
       const normalized = normaliseData(next);
       const retained = new Set(normalized.txns.map((txn) => txn.receipt?.uri).filter((uri): uri is string => !!uri));

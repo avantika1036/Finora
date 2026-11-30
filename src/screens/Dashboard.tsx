@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { LinearGradient } from "expo-linear-gradient";
 import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -12,6 +12,11 @@ import { convertToBase } from "../lib/finance";
 export default function Dashboard() {
   const nav = useNavigation<any>();
   const { data, netWorth, balanceInBase } = useStore();
+  const [, setClockTick] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setClockTick((tick) => tick + 1), 60_000);
+    return () => clearInterval(timer);
+  }, []);
   const m = (n: number) => money(n, data.currency);
   const series = useMemo(() => netWorthSeries(data, netWorth), [data, netWorth]);
   const change = (series[series.length - 1] ?? netWorth) - (series[0] ?? netWorth);
@@ -33,7 +38,7 @@ export default function Dashboard() {
 
   return <Screen><SafeAreaView style={{ flex: 1 }} edges={["top"]}><ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 120, gap: 14 }}>
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 4 }}>
-      <View><Text style={{ color: c.text, fontSize: 27, fontWeight: "700" }}>{greeting()}</Text><Text style={{ color: c.muted, fontSize: 13, marginTop: 3 }}>{now.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</Text></View>
+      <View><Text style={{ color: c.text, fontSize: 27, fontWeight: "700" }}>{greeting(data.displayName)}</Text><Text style={{ color: c.muted, fontSize: 13, marginTop: 3 }}>{now.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</Text></View>
       <Pressable onPress={() => nav.navigate("Settings")} accessibilityRole="button" accessibilityLabel="Settings" style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: c.cardAlt, alignItems: "center", justifyContent: "center" }}><Image source={require("../../assets/finora-logo.png")} resizeMode="contain" fadeDuration={0} style={{ width: 30, height: 30 }}/></Pressable>
     </View>
 
