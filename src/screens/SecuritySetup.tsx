@@ -110,7 +110,7 @@ export default function SecuritySetup({ onFinish }: { onFinish: () => void }) {
 
   const title = step === "profile" ? "Welcome to Finora" : step === "create" ? "Create your PIN" : step === "confirm" ? "Confirm your PIN" : "Biometric unlock";
   const subtitle = step === "profile"
-    ? "What should we call you? This is optional — it's used for your greeting."
+    ? "Enter your name — it's used for your greeting."
     : step === "create"
     ? "Use a six-digit PIN to lock Finora. You'll enter it each time you open the app."
     : step === "confirm"
@@ -140,7 +140,7 @@ export default function SecuritySetup({ onFinish }: { onFinish: () => void }) {
               onSubmitEditing={() => { setDisplayName(name); setStep("create"); }}
               style={{ alignSelf: "stretch", marginTop: 26, height: 52, borderRadius: 16, backgroundColor: c.cardAlt, borderWidth: 1, borderColor: c.border, color: c.text, paddingHorizontal: 16, fontSize: 16 }}
             />
-            <Pressable onPress={() => { setDisplayName(name); setStep("create"); }} style={{ alignSelf: "stretch", minHeight: 52, borderRadius: r.md, overflow: "hidden", marginTop: 14 }}>
+            <Pressable disabled={!name.trim()} onPress={() => { setDisplayName(name); setStep("create"); }} style={{ alignSelf: "stretch", minHeight: 52, borderRadius: r.md, overflow: "hidden", marginTop: 14, opacity: name.trim() ? 1 : 0.5 }}>
               <LinearGradient colors={[...brandGradient]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
                 <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "700" }}>Continue</Text>
               </LinearGradient>
