@@ -83,7 +83,7 @@ const lightPalette: ThemeColors = {
   glassBottom: "rgba(250, 252, 255, 0.99)",
   glassSheenTop: "rgba(255,255,255,0.24)",
   glassSheenMid: "rgba(255,255,255,0.05)",
-  chartSurface: "#D9E3F1",
+  chartSurface: "#F2F7FC",
   chartBorder: "rgba(69, 88, 119, 0.25)",
   heroTop: "#E4E9FB",
   heroBottom: "#D6E0F8",
