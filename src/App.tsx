@@ -87,7 +87,7 @@ function Tabs() {
 }
 
 function Root() {
-  const { ready, unlocked, pinEnabled, storageError, themeMode } = useStore();
+  const { ready, unlocked, pinEnabled, storageError, themeMode, data } = useStore();
   const [introComplete, setIntroComplete] = useState(false);
   const [securityPromptDone, setSecurityPromptDone] = useState<boolean | null>(null);
   const finishIntro = useCallback(() => setIntroComplete(true), []);
@@ -113,8 +113,9 @@ function Root() {
   if (pinEnabled && !unlocked) return <PinScreen/>;
   // Avoid flashing the dashboard while the one-time prompt flag loads.
   if (securityPromptDone === null) return <View style={{ flex: 1, backgroundColor: c.bg }} />;
-  // Offer PIN setup once to users who skipped it, before entering the app.
-  if (securityPromptDone === false) return <SecuritySetup onFinish={finishSecurityPrompt} />;
+  // Offer setup once to users who skipped it — and again for anyone with neither
+  // a name nor a PIN (e.g. installs that saw the pre-name version of this screen).
+  if (securityPromptDone === false || (!pinEnabled && !data.displayName?.trim())) return <SecuritySetup onFinish={finishSecurityPrompt} />;
   const modal = { headerStyle: { backgroundColor: c.bg }, headerTintColor: c.text, headerShadowVisible: false, presentation: "modal" as const, contentStyle: { backgroundColor: c.bg } };
   return <Stack.Navigator screenOptions={{ headerStyle: { backgroundColor: c.bg }, headerTintColor: c.text, headerShadowVisible: false, contentStyle: { backgroundColor: c.bg } }}>
     <Stack.Screen name="Main" component={Tabs} options={{ headerShown: false }}/>
