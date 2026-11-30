@@ -10,7 +10,7 @@ Finora uses a layered midnight-navy and slate-blue interface with a restrained b
 
 - **Home:** net worth, cash/bank and savings balances, outstanding debt, monthly cash flow, budget check-in, savings progress and recent activity.
 - **Transactions:** add, edit and delete income, expenses and account transfers. Search by note, category or account. Filter by type and date without horizontal scrolling; optional custom date range is available.
-- **Plan:** one place for accounts, monthly budgets, savings goals, recurring schedules and custom categories.
+- **Plan:** one place for accounts, monthly budgets, savings goals, recurring schedules, custom categories and scheduled notifications.
 - **Settings:** currency, optional app lock, biometrics, encrypted backup/restore, CSV export and data deletion. Account and planning-management links are intentionally not duplicated here.
 
 ## Phase 1 — Core finance functionality
@@ -116,9 +116,13 @@ Finora now includes a short animated launch intro using the transparent brand ma
 
 Brand assets: `assets/icon.png` (app icon), `assets/adaptive-icon.png` (Android adaptive foreground), `assets/splash-icon.png` (native splash mark), `assets/notification-icon.png` (monochrome Android notification glyph), and `assets/finora-logo.png` (transparent logo used in the animated intro and the dashboard shortcut).
 
-## First-run security setup and release build (v1.8.x)
+## First-run setup, notifications and release build (v1.8.x)
 
-- **One-time security prompt:** after the intro, users without a PIN see a "Secure Finora" screen offering six-digit PIN creation with confirmation, plus optional biometric unlock on devices with enrolled biometrics. "Maybe later" skips it permanently; the prompt flag is stored in AsyncStorage.
-- **Themed notifications:** recurring-payment reminders use the app accent colour and the monochrome `notification-icon.png` on Android via the `expo-notifications` config plugin (`app.json`).
+- **One-time setup prompt:** after the intro, new users see a setup flow that asks for a display name (required, stored inside the encrypted vault and used for the Home greeting), then offers six-digit PIN creation with confirmation, plus optional biometric unlock on devices with enrolled biometrics. "Maybe later" skips the PIN only; the prompt reappears for installs that have neither a name nor a PIN.
+- **Personalised greeting:** Home shows "Hi, \<name\>" when a display name is set, otherwise a time-based greeting (night/morning/afternoon/evening) that refreshes every minute.
+- **Themed notifications:** recurring-payment reminders and budget alerts use the app accent colour and the monochrome `notification-icon.png` on Android via the `expo-notifications` config plugin (`app.json`).
+- **In-app notification centre:** Plan → Notifications lists every reminder scheduled on the device with its fire time, plus a "Recent alerts" history of notifications Finora has fired (budget overspend alerts are logged automatically, kept to the last 50 entries) with a Clear action.
+- **Recurring reminder sync:** scheduled payment reminders are re-synced automatically whenever recurring items change, so edits and imports never leave stale reminders.
+- **Budget alerts:** when a transaction pushes a category over its monthly budget, Finora fires an immediate local notification — once per budget per month.
 - **Richer theme:** primary actions (buttons, chips, the add FAB, report toggle) use the brand violet→blue gradient from the logo; dark mode has richer ambient glows and a deep chart surface. Light mode keeps a restrained palette.
 - **EAS Build:** `eas.json` defines `preview` (Android APK) and `production` (Android AAB) profiles. The project is linked to the Expo account in `app.json` (`extra.eas.projectId`); Android package and iOS bundle ID are `com.finora.app`.
