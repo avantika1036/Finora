@@ -53,8 +53,6 @@ export type Budget = { id: string; categoryId: string; amount: number; month: st
 export type Goal = { id: string; name: string; targetAmount: number; savedAmount: number; targetDate?: string; color: string };
 
 export type Data = {
-  /** Optional display name used for the home greeting. */
-  displayName?: string;
   accounts: Account[];
   txns: Txn[];
   categories: Category[];
@@ -64,4 +62,6 @@ export type Data = {
   /** Reporting/display currency. Exchange rates express 1 unit of foreign currency in this base currency. */
   currency: string;
   exchangeRates: Record<string, number>;
+  /** Optional display name shown in the home greeting. Stored inside the encrypted vault. */
+  displayName?: string;
 };

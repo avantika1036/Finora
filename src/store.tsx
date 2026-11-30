@@ -3,13 +3,14 @@ import { AppState } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Account, Budget, Category, Data, Goal, RecurringItem, Txn } from "./types";
 import { applyTheme, ThemeMode } from "./theme";
-import { advanceDate, dateKey, uid } from "./lib/format";
+import { advanceDate, dateKey, monthKey, uid } from "./lib/format";
 import { calculateAccountBalance, calculateNetWorth, calculateNetWorthSeries, calculateMonthlyCategorySpend, convertToBase } from "./lib/finance";
 import { hasPin, hasBiometricPreference, setBiometricPreference } from "./lib/security";
 import { migrateLegacySpendy } from "./lib/migration";
 import { deleteAllStoredReceipts, deleteStoredReceipt } from "./lib/receipts";
 import { deduplicateImportedTransactions } from "./lib/csvImport";
 import { decryptVaultJson, ENCRYPTED_DATA_KEY, LEGACY_FINORA_DATA_KEY, migratePlaintextToEncryptedVault, persistEncryptedVault, removeLegacySpendyKeys } from "./lib/secureData";
+import { notifyBudgetAlert, syncRecurringReminders } from "./lib/reminders";
 
 const LOCK_AFTER_MS = 30_000;
 const THEME_MODE_KEY = "@finora_theme_mode";
@@ -76,7 +77,6 @@ export const normaliseData = (raw: any): Data => {
         }))
     : [];
   return {
-    displayName: typeof raw?.displayName === "string" && raw.displayName.trim() ? raw.displayName.trim().slice(0, 40) : undefined,
     accounts,
     txns,
     categories: [...categoryMap.values()],
@@ -93,6 +93,7 @@ export const normaliseData = (raw: any): Data => {
       });
       return rates;
     })(),
+    displayName: typeof raw?.displayName === "string" ? raw.displayName.trim().slice(0, 40) : undefined,
   };
 };
 
@@ -116,6 +117,7 @@ type Ctx = {
   removeTxn: (id: string) => void;
   setCurrency: (c: string) => void;
   setExchangeRate: (currency: string, rate: number) => void;
+  setDisplayName: (name: string) => void;
   balanceInBase: (a: Account) => number;
   importTransactions: (items: Omit<Txn, "id">[]) => number;
   addCategory: (c: Omit<Category, "id" | "isCustom">) => void;
@@ -129,7 +131,6 @@ type Ctx = {
   toggleRecurring: (id: string) => void;
   recordRecurring: (id: string) => void;
   replaceData: (data: Data) => void;
-  setDisplayName: (name: string) => void;
   reset: () => void;
   balanceOf: (a: Account) => number;
   netWorth: number;
@@ -215,6 +216,30 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     task.catch((error) => console.error("Finora encrypted data could not be saved.", error));
   }, [data, ready, storageError]);
 
+  // Keep scheduled payment reminders in sync whenever recurring items change.
+  useEffect(() => {
+    if (!ready || storageError) return;
+    void syncRecurringReminders(data.recurring).catch(() => undefined);
+  }, [data.recurring, ready, storageError]);
+
+  // Notify once per budget per month when spending crosses the limit.
+  const alertedBudgets = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!ready || storageError) return;
+    const month = monthKey();
+    for (const budget of data.budgets) {
+      if (budget.month !== month) continue;
+      const key = `${budget.id}:${month}`;
+      if (alertedBudgets.current.has(key)) continue;
+      const spent = monthlySpendForCategory(data, budget.categoryId, month);
+      if (spent > budget.amount) {
+        alertedBudgets.current.add(key);
+        const categoryName = data.categories.find((cat) => cat.id === budget.categoryId)?.name ?? "Category";
+        void notifyBudgetAlert(categoryName, spent, budget.amount);
+      }
+    }
+  }, [data, ready, storageError]);
+
   useEffect(() => {
     const sub = AppState.addEventListener("change", (state) => {
       if (state === "background" || state === "inactive") backgroundedAt.current = Date.now();
@@ -243,6 +268,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     data, themeMode, setThemeMode, ready, storageError, unlocked, pinEnabled, biometricEnabled, setUnlocked, setPinEnabled,
     setBiometricEnabled: updateBiometric, balanceOf, balanceInBase, netWorth,
     setExchangeRate: (currency, rate) => setData((d) => ({ ...d, exchangeRates: { ...d.exchangeRates, [currency]: rate } })),
+    setDisplayName: (name) => setData((d) => ({ ...d, displayName: name.trim().slice(0, 40) || undefined })),
     importTransactions: (items) => {
       const { unique } = deduplicateImportedTransactions(data.txns, items);
       if (unique.length) setData((d) => ({ ...d, txns: [...unique.map((item) => ({ ...item, id: uid() })), ...d.txns] }));
@@ -315,7 +341,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const txn: Txn = { id: uid(), accountId: item.accountId, categoryId: item.categoryId, kind: item.kind, amount: item.amount, note: item.title, date: due.toISOString() };
       return { ...d, txns: [txn, ...d.txns], recurring: d.recurring.map((r) => r.id === id ? { ...r, nextDate: advanceDate(r.nextDate, r.frequency, r.anchorDay) } : r) };
     }),
-    setDisplayName: (name) => setData((d) => ({ ...d, displayName: name.trim().slice(0, 40) || undefined })),
     replaceData: (next) => {
       const normalized = normaliseData(next);
       const retained = new Set(normalized.txns.map((txn) => txn.receipt?.uri).filter((uri): uri is string => !!uri));

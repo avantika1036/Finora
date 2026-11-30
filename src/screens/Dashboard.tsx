@@ -38,7 +38,7 @@ export default function Dashboard() {
 
   return <Screen><SafeAreaView style={{ flex: 1 }} edges={["top"]}><ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 120, gap: 14 }}>
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 4 }}>
-      <View><Text style={{ color: c.text, fontSize: 27, fontWeight: "700" }}>{greeting(data.displayName)}</Text><Text style={{ color: c.muted, fontSize: 13, marginTop: 3 }}>{now.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</Text></View>
+      <View><Text style={{ color: c.text, fontSize: 27, fontWeight: "700" }}>{data.displayName?.trim() ? `Hi, ${data.displayName.trim().split(/\s+/)[0]}` : greeting()}</Text><Text style={{ color: c.muted, fontSize: 13, marginTop: 3 }}>{now.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</Text></View>
       <Pressable onPress={() => nav.navigate("Settings")} accessibilityRole="button" accessibilityLabel="Settings" style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: c.cardAlt, alignItems: "center", justifyContent: "center" }}><Image source={require("../../assets/finora-logo.png")} resizeMode="contain" fadeDuration={0} style={{ width: 30, height: 30 }}/></Pressable>
     </View>
 

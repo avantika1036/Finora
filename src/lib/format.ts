@@ -32,9 +32,9 @@ export const isDateKey = (value: string) => {
 export const monthKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 export const uid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 9)}`;
 export const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-export const greeting = (name?: string) => {
-  const trimmed = name?.trim();
-  return trimmed ? `Hi, ${trimmed}` : "Hello";
+export const greeting = () => {
+  const h = new Date().getHours();
+  return h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : h < 21 ? "Good evening" : "Good night";
 };
 
 export function advanceDate(dateKeyValue: string, frequency: "weekly" | "monthly" | "yearly", preferredDay?: number) {

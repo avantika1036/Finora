@@ -34,6 +34,35 @@ export async function cancelRecurringReminder(recurringId: string) {
   await Promise.all(matching.map((request) => Notifications.cancelScheduledNotificationAsync(request.identifier)));
 }
 
+/** Re-syncs every recurring reminder so schedules survive edits, imports and reinstalls of state. */
+export async function syncRecurringReminders(items: RecurringItem[]) {
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  const ours = scheduled.filter((request) => typeof request.content.data?.finoraRecurringId === "string");
+  await Promise.all(ours.map((request) => Notifications.cancelScheduledNotificationAsync(request.identifier)));
+  for (const item of items) {
+    if (item.active && item.reminderEnabled) await scheduleRecurringReminder(item);
+  }
+}
+
+/** Fires an immediate local notification when a monthly budget is exceeded. */
+export async function notifyBudgetAlert(categoryName: string, spent: number, limit: number) {
+  try {
+    const permitted = await ensureReminderPermission();
+    if (!permitted) return;
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title: "Budget exceeded",
+        body: `${categoryName}: ${spent.toFixed(2)} spent of ${limit.toFixed(2)} this month.`,
+        sound: false,
+        color: c.accent,
+      },
+      trigger: null,
+    });
+  } catch {
+    // Notification failures must never break the ledger.
+  }
+}
+
 /** Schedules one local reminder for the next due date. No payment is ever posted automatically. */
 export async function scheduleRecurringReminder(item: RecurringItem) {
   await cancelRecurringReminder(item.id);

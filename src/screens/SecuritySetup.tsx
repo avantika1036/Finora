@@ -11,12 +11,12 @@ import { brandGradient, c, r } from "../theme";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "del"];
 
-type Step = "profile" | "create" | "confirm" | "biometric";
+type Step = "name" | "create" | "confirm" | "biometric";
 
-/** Shown once after the intro for users who have not set an app PIN yet. */
+/** Shown once after the intro for users who have not completed first-run setup. */
 export default function SecuritySetup({ onFinish }: { onFinish: () => void }) {
   const { setPinEnabled, setBiometricEnabled, setDisplayName } = useStore();
-  const [step, setStep] = useState<Step>("profile");
+  const [step, setStep] = useState<Step>("name");
   const [name, setName] = useState("");
   const [pin, setPinValue] = useState("");
   const [firstPin, setFirstPin] = useState("");
@@ -46,7 +46,7 @@ export default function SecuritySetup({ onFinish }: { onFinish: () => void }) {
   };
 
   useEffect(() => {
-    if (step === "profile" || step === "biometric" || pin.length !== 6 || checking.current) return;
+    if (pin.length !== 6 || checking.current) return;
     checking.current = true;
     (async () => {
       if (step === "create") {
@@ -108,45 +108,46 @@ export default function SecuritySetup({ onFinish }: { onFinish: () => void }) {
 
   const finish = () => onFinish();
 
-  const title = step === "profile" ? "Welcome to Finora" : step === "create" ? "Create your PIN" : step === "confirm" ? "Confirm your PIN" : "Biometric unlock";
-  const subtitle = step === "profile"
-    ? "What should we call you?"
+  const title = step === "name" ? "What's your name?" : step === "create" ? "Create your PIN" : step === "confirm" ? "Confirm your PIN" : "Biometric unlock";
+  const subtitle = step === "name"
+    ? "Finora will greet you by name on Home. It's stored only on this device."
     : step === "create"
-    ? "Use a six-digit PIN to lock Finora. You'll enter it each time you open the app."
-    : step === "confirm"
-      ? "Enter the same PIN again to confirm."
-      : "Unlock Finora quickly with your fingerprint or face instead of typing the PIN.";
+      ? "Use a six-digit PIN to lock Finora. You'll enter it each time you open the app."
+      : step === "confirm"
+        ? "Enter the same PIN again to confirm."
+        : "Unlock Finora quickly with your fingerprint or face instead of typing the PIN.";
 
   return (
     <Screen>
       <SafeAreaView style={{ flex: 1, paddingHorizontal: 32 }}>
         <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
           <View style={{ width: 56, height: 56, borderRadius: 18, backgroundColor: c.accentSoft, alignItems: "center", justifyContent: "center" }}>
-            <Ionicons name={step === "biometric" ? "finger-print" : step === "profile" ? "person-outline" : "lock-closed"} size={24} color={c.accent} />
+            <Ionicons name={step === "biometric" ? "finger-print" : step === "name" ? "person-outline" : "lock-closed"} size={24} color={c.accent} />
           </View>
           <Text style={{ color: c.text, fontSize: 24, fontWeight: "700", marginTop: 20 }}>{title}</Text>
           <Text style={{ color: c.muted, fontSize: 14, marginTop: 6, textAlign: "center", lineHeight: 20 }}>{subtitle}</Text>
 
-          {step === "profile" ? <>
+          {step === "name" ? <>
             <TextInput
               value={name}
               onChangeText={setName}
               placeholder="e.g. Aarav"
               placeholderTextColor={c.faint}
               autoCapitalize="words"
-              autoCorrect={false}
+              autoFocus
               maxLength={40}
               returnKeyType="done"
-              onSubmitEditing={() => { setDisplayName(name); setStep("create"); }}
-              style={{ alignSelf: "stretch", marginTop: 26, height: 52, borderRadius: 16, backgroundColor: c.cardAlt, borderWidth: 1, borderColor: c.border, color: c.text, paddingHorizontal: 16, fontSize: 16 }}
+              onSubmitEditing={() => { const trimmed = name.trim(); if (trimmed) { setDisplayName(trimmed); setStep("create"); } }}
+              style={{ alignSelf: "stretch", height: 52, marginTop: 26, borderRadius: 16, backgroundColor: c.cardAlt, borderWidth: 1, borderColor: c.border, color: c.text, paddingHorizontal: 16, fontSize: 16 }}
             />
-            <Pressable disabled={!name.trim()} onPress={() => { setDisplayName(name); setStep("create"); }} style={{ alignSelf: "stretch", minHeight: 52, borderRadius: r.md, overflow: "hidden", marginTop: 14, opacity: name.trim() ? 1 : 0.5 }}>
+            <Pressable
+              onPress={() => { const trimmed = name.trim(); if (trimmed) { setDisplayName(trimmed); setStep("create"); } }}
+              disabled={!name.trim()}
+              style={{ alignSelf: "stretch", minHeight: 52, marginTop: 18, borderRadius: r.md, overflow: "hidden", opacity: name.trim() ? 1 : 0.5 }}
+            >
               <LinearGradient colors={[...brandGradient]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
                 <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "700" }}>Continue</Text>
               </LinearGradient>
-            </Pressable>
-            <Pressable onPress={finish} style={{ paddingVertical: 10, marginTop: 10 }}>
-              <Text style={{ color: c.faint, fontSize: 13, fontWeight: "600" }}>Skip setup</Text>
             </Pressable>
           </> : step !== "biometric" ? <>
             <View style={{ flexDirection: "row", gap: 14, marginTop: 28, height: 14 }}>
