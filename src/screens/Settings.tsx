@@ -12,7 +12,7 @@ import { removePin, setPin, verifyPin, PinLockedError } from "../lib/security";
 import { useStore } from "../store";
 import { dateKey } from "../lib/format";
 import { createEncryptedBackup, restoreBackupReceipts, selectAndDecryptBackup } from "../lib/backup";
-import { c } from "../theme";
+import { c, getThemeMode } from "../theme";
 
 const csvCell = (value: string | number) => {
   const raw = String(value);
@@ -25,6 +25,7 @@ export default function Settings() {
   const { data, themeMode, setThemeMode, setUnlocked, pinEnabled, setPinEnabled, biometricEnabled, setBiometricEnabled, reset, replaceData } = useStore();
   const scrollRef = useRef<any>(null);
   useScrollToTop(scrollRef);
+  const btnBg = getThemeMode() === "light" ? "#F4F8FC" : c.cardAlt;
   const [securityAction, setSecurityAction] = useState<"none" | "enable" | "change" | "disable">("none");
   const [currentPin, setCurrentPin] = useState("");
   const [newPin, setNewPin] = useState("");
@@ -199,7 +200,7 @@ export default function Settings() {
             </View>
           </View>
           <Text style={{ color: c.muted, fontSize: 12, lineHeight: 18 }}>Manage the currency used for your totals and conversion rates for other accounts.</Text>
-          <View style={{ minHeight: 54, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1, borderColor: c.borderStrong, backgroundColor: c.cardAlt, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+          <View style={{ minHeight: 54, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1, borderColor: c.borderStrong, backgroundColor: btnBg, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
             <Text style={{ color: c.text, fontSize: 14, fontWeight: "700", flex: 1 }}>Open currency settings</Text>
             <Ionicons name="chevron-forward" size={19} color={c.accent}/>
           </View>
@@ -217,7 +218,7 @@ export default function Settings() {
         <View style={{ flexDirection: "row", gap: 10 }}>
           {([{ mode: "dark" as const, title: "Dark", icon: "moon" as const, description: "Midnight navy" }, { mode: "light" as const, title: "Light", icon: "sunny" as const, description: "Soft and bright" }]).map((option) => {
             const active = themeMode === option.mode;
-            return <Pressable key={option.mode} onPress={() => setThemeMode(option.mode)} accessibilityRole="button" accessibilityState={{ selected: active }} style={{ flex: 1, minHeight: 76, borderRadius: 16, padding: 12, gap: 6, backgroundColor: active ? c.accentSoft : c.cardAlt, borderWidth: 1.5, borderColor: active ? c.accent : c.border, justifyContent: "center" }}>
+            return <Pressable key={option.mode} onPress={() => setThemeMode(option.mode)} accessibilityRole="button" accessibilityState={{ selected: active }} style={{ flex: 1, minHeight: 76, borderRadius: 16, padding: 12, gap: 6, backgroundColor: active ? c.accentSoft : btnBg, borderWidth: 1.5, borderColor: active ? c.accent : c.border, justifyContent: "center" }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                 <Ionicons name={option.icon} size={18} color={active ? c.accent : c.muted}/>
                 <Text style={{ color: c.text, fontSize: 14, fontWeight: "700" }}>{option.title}</Text>
@@ -278,7 +279,7 @@ export default function Settings() {
         <Label>Back up and restore</Label>
         <Text style={{ color: c.muted, fontSize: 13, lineHeight: 19 }}>Create an encrypted backup that can be restored on another device. You can save the file to Google Drive, OneDrive or another cloud folder using your phone's share sheet. Finora does not automatically synchronise devices; the recovery key is separate from the file.</Text>
         <Button title={backupBusy ? "Working…" : "Create encrypted backup"} onPress={() => { void createBackup(); }} disabled={backupBusy}/>
-        {backupRecoveryKey ? <View style={{ backgroundColor: c.cardAlt, padding: 12, borderRadius: 14, gap: 8 }}>
+        {backupRecoveryKey ? <View style={{ backgroundColor: btnBg, padding: 12, borderRadius: 14, gap: 8 }}>
           <Text style={{ color: c.pos, fontWeight: "700", fontSize: 13 }}>Backup created. Save this recovery key.</Text>
           <Text selectable style={{ color: c.text, fontSize: 13, lineHeight: 20, letterSpacing: 0.4 }}>{backupRecoveryKey}</Text>
           <Text style={{ color: c.faint, fontSize: 11 }}>This key is shown only now. Anyone with both the backup file and this key can read the backup. Do not send them together to an untrusted destination.</Text>
@@ -286,7 +287,7 @@ export default function Settings() {
         </View> : null}
         <View style={{ borderTopWidth: 1, borderTopColor: c.border, paddingTop: 12, gap: 8 }}>
           <Text style={{ color: c.text, fontWeight: "600", fontSize: 13 }}>Restore an encrypted backup</Text>
-          <TextInput value={restoreKey} onChangeText={setRestoreKey} placeholder="64-character recovery key" placeholderTextColor={c.faint} autoCapitalize="none" autoCorrect={false} secureTextEntry style={{ minHeight: 48, borderRadius: 14, backgroundColor: c.cardAlt, borderWidth: 1, borderColor: c.border, color: c.text, paddingHorizontal: 13, fontSize: 12 }}/>
+          <TextInput value={restoreKey} onChangeText={setRestoreKey} placeholder="64-character recovery key" placeholderTextColor={c.faint} autoCapitalize="none" autoCorrect={false} secureTextEntry style={{ minHeight: 48, borderRadius: 14, backgroundColor: btnBg, borderWidth: 1, borderColor: c.border, color: c.text, paddingHorizontal: 13, fontSize: 12 }}/>
           <Button title={backupBusy ? "Working…" : "Choose backup file and restore"} tone="ghost" onPress={() => { void restoreBackup(); }} disabled={backupBusy}/>
         </View>
       </Card>
@@ -315,5 +316,5 @@ export default function Settings() {
 }
 
 const PinInput = ({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) => (
-  <TextInput value={value} onChangeText={(v) => onChange(v.replace(/\D/g, "").slice(0, 6))} placeholder={placeholder} placeholderTextColor={c.faint} keyboardType="number-pad" secureTextEntry style={{ height: 50, borderRadius: 16, backgroundColor: c.cardAlt, borderWidth: 1, borderColor: c.border, color: c.text, paddingHorizontal: 14, fontSize: 15 }}/>
+  <TextInput value={value} onChangeText={(v) => onChange(v.replace(/\D/g, "").slice(0, 6))} placeholder={placeholder} placeholderTextColor={c.faint} keyboardType="number-pad" secureTextEntry style={{ height: 50, borderRadius: 16, backgroundColor: btnBg, borderWidth: 1, borderColor: c.border, color: c.text, paddingHorizontal: 14, fontSize: 15 }}/>
 );

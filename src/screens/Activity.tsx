@@ -5,7 +5,7 @@ import { useNavigation, useScrollToTop } from "@react-navigation/native";
 import { Empty, IconTile, Screen } from "../components/ui";
 import { useStore } from "../store";
 import { dateKey, isDateKey, money } from "../lib/format";
-import { c, num } from "../theme";
+import { c, getThemeMode, num } from "../theme";
 
 type KindFilter = "all" | "income" | "expense" | "transfer";
 type DateFilter = "all" | "7d" | "30d" | "month";
@@ -94,7 +94,7 @@ export default function Activity() {
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <View style={{ flex: 1 }}>
             <TextInput value={query} onChangeText={setQuery} placeholder="Search transactions" placeholderTextColor={c.faint}
-              style={{ height: 46, borderRadius: 14, backgroundColor: c.cardAlt, borderWidth: 1, borderColor: c.border, color: c.text, paddingHorizontal: 14, fontSize: 14 }} />
+              style={{ height: 46, borderRadius: 14, backgroundColor: getThemeMode() === "light" ? "#F5F8FC" : c.cardSoft, borderWidth: 1.5, borderColor: c.borderStrong, color: c.text, paddingHorizontal: 14, fontSize: 14 }} />
           </View>
           <Pressable onPress={() => setFiltersOpen(true)} style={{ height: 46, paddingHorizontal: 14, borderRadius: 14, flexDirection: "row", alignItems: "center", gap: 7, backgroundColor: c.accentSoft, borderWidth: 1, borderColor: c.accent }}>
             <Text style={{ color: c.text, fontWeight: "700", fontSize: 13 }}>Filters</Text>

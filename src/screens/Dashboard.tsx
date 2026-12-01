@@ -41,10 +41,10 @@ export default function Dashboard() {
   return <Screen><SafeAreaView style={{ flex: 1 }} edges={["top"]}><ScrollView ref={scrollRef} contentContainerStyle={{ padding: 20, paddingBottom: 120, gap: 14 }}>
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 4 }}>
       <View><Text style={{ color: c.text, fontSize: 27, fontWeight: "700" }}>{data.displayName?.trim() ? `Hi, ${data.displayName.trim().split(/\s+/)[0]}` : greeting()}</Text><Text style={{ color: c.muted, fontSize: 13, marginTop: 3 }}>{now.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</Text></View>
-      <Pressable onPress={() => nav.navigate("Settings")} accessibilityRole="button" accessibilityLabel="Settings" style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: c.cardAlt, alignItems: "center", justifyContent: "center" }}><Image source={require("../../assets/finora-logo.png")} resizeMode="contain" fadeDuration={0} style={{ width: 30, height: 30 }}/></Pressable>
+      <Pressable onPress={() => nav.navigate("Settings")} accessibilityRole="button" accessibilityLabel="Settings" style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: getThemeMode() === "light" ? "#F4F8FC" : c.cardAlt, alignItems: "center", justifyContent: "center" }}><Image source={require("../../assets/finora-logo.png")} resizeMode="contain" fadeDuration={0} style={{ width: 30, height: 30 }}/></Pressable>
     </View>
 
-    <LinearGradient colors={[c.heroTop, c.heroBottom]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, padding: 17, paddingBottom: 0, borderWidth: 1.58, borderColor: c.heroBorder, overflow: "hidden" }}>
+    <LinearGradient colors={[c.heroTop, c.heroBottom]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, padding: 17, paddingBottom: 0, borderWidth: 1.6, borderColor: c.heroBorder, overflow: "hidden" }}>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}><Label>Net worth</Label><Text style={{ color: c.muted, fontSize: 11 }}>All accounts</Text></View>
       <Text style={[{ color: c.text, fontSize: 34, fontWeight: "700" }, num]}>{m(netWorth)}</Text>
       <View style={{ marginTop: 5 }}><Delta value={change} label="over 30 days" fmt={m}/></View>
