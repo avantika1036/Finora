@@ -35,8 +35,8 @@ const darkPalette: ThemeColors = {
   glassSheenMid: "rgba(255,255,255,0.008)",
   chartSurface: "#0C2034",
   chartBorder: "rgba(170, 195, 225, 0.42)",
-  heroTop: "#21315f",
-  heroBottom: "#0a2052",
+  heroTop: "#22315f",
+  heroBottom: "#0a1f4f",
   heroBorder: "rgba(161, 169, 247, 0.78)",
   // Slightly brighter, cool-white edges make dark glass cards easier to distinguish.
   border: "rgba(200, 216, 240, 0.28)",
