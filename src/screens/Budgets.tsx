@@ -39,7 +39,7 @@ export default function Budgets() {
               <View style={{ flex: 1 }}><Text style={{ color: c.text, fontWeight: "700", fontSize: 15 }}>{category?.name ?? "Category"}</Text><Text style={{ color: c.faint, fontSize: 11, marginTop: 3 }}>Tap to edit · Hold to remove</Text></View>
               <Text style={[{ color: c.text, fontWeight: "700" }, num]}>{money(spent, data.currency)}</Text>
             </View>
-            <View style={{ height: 8, borderRadius: 5, backgroundColor: c.cardAlt, overflow: "hidden" }}><View style={{ height: 8, width: `${Math.min(100, ratio * 100)}%`, backgroundColor: color, borderRadius: 5 }}/></View>
+            <View style={{ height: 8, borderRadius: 5, backgroundColor: c.track, overflow: "hidden" }}><View style={{ height: 8, width: `${Math.min(100, ratio * 100)}%`, backgroundColor: color, borderRadius: 5 }}/></View>
             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
               <Text style={{ color, fontSize: 12, fontWeight: "700" }}>{ratio >= 1 ? `${money(spent - budget.amount, data.currency)} over budget` : `${money(budget.amount - spent, data.currency)} remaining`}</Text>
               <Text style={{ color: c.faint, fontSize: 12 }}>of {money(budget.amount, data.currency)}</Text>

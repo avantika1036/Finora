@@ -1,7 +1,7 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { Alert, Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useScrollToTop } from "@react-navigation/native";
 import { Empty, IconTile, Screen } from "../components/ui";
 import { useStore } from "../store";
 import { dateKey, isDateKey, money } from "../lib/format";
@@ -33,6 +33,8 @@ function FilterGrid<T extends string>({ options, value, onChange }: { options: {
 export default function Activity() {
   const nav = useNavigation<any>();
   const { data, removeTxn } = useStore();
+  const scrollRef = useRef<any>(null);
+  useScrollToTop(scrollRef);
   const [filter, setFilter] = useState<KindFilter>("all");
   const [dateFilter, setDateFilter] = useState<DateFilter>("all");
   const [query, setQuery] = useState("");
@@ -84,7 +86,7 @@ export default function Activity() {
 
   return <Screen>
     <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-      <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 124, gap: 11 }} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scrollRef} contentContainerStyle={{ padding: 18, paddingBottom: 124, gap: 11 }} keyboardShouldPersistTaps="handled">
         <View style={{ marginBottom: 1 }}>
           <Text style={{ color: c.text, fontSize: 28, fontWeight: "700" }}>Transactions</Text>
           <Text style={{ color: c.muted, fontSize: 12, marginTop: 3 }}>{data.txns.length} recorded {data.txns.length === 1 ? "entry" : "entries"}</Text>

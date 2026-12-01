@@ -1,7 +1,7 @@
-import React from "react";
+import React, { useRef } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useScrollToTop } from "@react-navigation/native";
 import { Card, IconTile, Screen } from "../components/ui";
 import { useStore } from "../store";
 import { monthKey } from "../lib/format";
@@ -20,8 +20,10 @@ const links = [
 export default function Plan() {
   const nav = useNavigation<any>();
   const { data } = useStore();
+  const scrollRef = useRef<any>(null);
+  useScrollToTop(scrollRef);
   return <Screen><SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-    <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 120, gap: 14 }}>
+    <ScrollView ref={scrollRef} contentContainerStyle={{ padding: 20, paddingBottom: 120, gap: 14 }}>
       <Text style={{ color: c.text, fontSize: 28, fontWeight: "700" }}>Plan</Text>
       <Text style={{ color: c.muted, fontSize: 14, lineHeight: 20, marginTop: -8 }}>A few simple tools to stay on top of your money.</Text>
       <View style={{ flexDirection: "row", gap: 10 }}>

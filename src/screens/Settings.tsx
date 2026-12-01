@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Alert, Pressable, ScrollView, Switch, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useScrollToTop } from "@react-navigation/native";
 import * as LocalAuthentication from "expo-local-authentication";
 import * as Notifications from "expo-notifications";
 import { File, Paths } from "expo-file-system";
@@ -23,6 +23,8 @@ const csvCell = (value: string | number) => {
 export default function Settings() {
   const nav = useNavigation<any>();
   const { data, themeMode, setThemeMode, setUnlocked, pinEnabled, setPinEnabled, biometricEnabled, setBiometricEnabled, reset, replaceData } = useStore();
+  const scrollRef = useRef<any>(null);
+  useScrollToTop(scrollRef);
   const [securityAction, setSecurityAction] = useState<"none" | "enable" | "change" | "disable">("none");
   const [currentPin, setCurrentPin] = useState("");
   const [newPin, setNewPin] = useState("");
@@ -181,7 +183,7 @@ export default function Settings() {
   };
 
   return <Screen><SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-    <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 120, gap: 14 }} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scrollRef} contentContainerStyle={{ padding: 20, paddingBottom: 120, gap: 14 }} keyboardShouldPersistTaps="handled">
       <View style={{ marginBottom: 2 }}>
         <Text style={{ color: c.text, fontSize: 28, fontWeight: "700" }}>Settings</Text>
         <Text style={{ color: c.muted, fontSize: 13, marginTop: 4 }}>Make Finora work the way you prefer.</Text>

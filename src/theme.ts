@@ -5,7 +5,7 @@ export type ThemeMode = "dark" | "light";
 type ThemeColors = {
   bg: string; bgTop: string; bar: string; screenGlow: string; glowTeal: string; glowIndigo: string;
   glowTealOpacity: number; glowIndigoOpacity: number; chartFillOpacity: number;
-  card: string; cardAlt: string; cardSoft: string; glassTop: string; glassBottom: string;
+  card: string; cardAlt: string; cardSoft: string; track: string; glassTop: string; glassBottom: string;
   chartSurface: string; chartBorder: string;
   glassSheenTop: string; glassSheenMid: string; heroTop: string; heroBottom: string; heroBorder: string;
   border: string; borderStrong: string; text: string; muted: string; faint: string;
@@ -28,18 +28,19 @@ const darkPalette: ThemeColors = {
   card: "rgba(20, 40, 62, 0.72)",
   cardAlt: "rgba(255, 255, 255, 0.06)",
   cardSoft: "rgba(255, 255, 255, 0.11)",
+  track: "rgba(255, 255, 255, 0.10)",
   glassTop: "rgba(26, 48, 70, 0.70)",
   glassBottom: "rgba(12, 28, 46, 0.74)",
   glassSheenTop: "rgba(255,255,255,0.045)",
   glassSheenMid: "rgba(255,255,255,0.008)",
-  chartSurface: "#0D2138",
+  chartSurface: "#0C2034",
   chartBorder: "rgba(170, 195, 225, 0.42)",
   heroTop: "#24346B",
   heroBottom: "#17264A",
-  heroBorder: "rgba(151, 164, 255, 0.65)",
+  heroBorder: "rgba(122, 134, 224, 0.85)",
   // Slightly brighter, cool-white edges make dark glass cards easier to distinguish.
-  border: "rgba(205, 220, 238, 0.18)",
-  borderStrong: "rgba(215, 228, 242, 0.16)",
+  border: "rgba(200, 216, 240, 0.24)",
+  borderStrong: "rgba(210, 226, 246, 0.20)",
   text: "#E9EFF6",
   muted: "#9BAFC3",
   faint: "#6A8199",
@@ -65,29 +66,30 @@ const darkPalette: ThemeColors = {
 
 const lightPalette: ThemeColors = {
   // Cool, slightly deeper blue-grey canvas keeps white cards clearly separated.
-  bg: "#F3F6FB",
-  bgTop: "#EDF3FA",
+  bg: "#F6F8FC",
+  bgTop: "#F2F5FB",
   bar: "#FBFCFF",
   screenGlow: "#EEF3FA",
   // Very restrained blue and indigo light; avoid a teal wash in Light Mode.
-  glowTeal: "#9CBBD2",
-  glowIndigo: "#AAA8E8",
-  glowTealOpacity: 0.08,
-  glowIndigoOpacity: 0.06,
+  glowTeal: "#86A9C4",
+  glowIndigo: "#9B9AE0",
+  glowTealOpacity: 0.14,
+  glowIndigoOpacity: 0.1,
   chartFillOpacity: 0.12,
   // Near-white cards sit clearly above a lighter neutral canvas.
   card: "rgba(255, 255, 255, 0.995)",
   cardAlt: "#EAF0F7",
   cardSoft: "#E0E8F2",
-  glassTop: "rgba(255, 255, 255, 0.995)",
-  glassBottom: "rgba(250, 252, 255, 0.99)",
+  track: "#D9E2EF",
+  glassTop: "#FFFFFF",
+  glassBottom: "#F4F8FC",
   glassSheenTop: "rgba(255,255,255,0.24)",
   glassSheenMid: "rgba(255,255,255,0.05)",
   chartSurface: "#F2F7FC",
   chartBorder: "rgba(69, 88, 119, 0.25)",
-  heroTop: "#E4E9FB",
-  heroBottom: "#D6E0F8",
-  heroBorder: "rgba(76, 76, 174, 0.42)",
+  heroTop: "#EDF0FB",
+  heroBottom: "#E2E8F8",
+  heroBorder: "rgba(70, 75, 195, 0.65)",
   border: "rgba(65, 83, 108, 0.27)",
   borderStrong: "rgba(65, 83, 108, 0.39)",
   text: "#15243A",
@@ -99,18 +101,18 @@ const lightPalette: ThemeColors = {
   teal: "#176F70",
   tealSoft: "rgba(23, 111, 112, 0.11)",
   // Deeper semantic colours remain legible on pale surfaces.
-  pos: "#147A52",
-  posSoft: "rgba(20, 122, 82, 0.12)",
-  neg: "#C54455",
-  negSoft: "rgba(197, 68, 85, 0.12)",
+  pos: "#15803D",
+  posSoft: "rgba(21, 128, 61, 0.12)",
+  neg: "#DC3A45",
+  negSoft: "rgba(220, 58, 69, 0.12)",
   violet: "#654AB4",
   violetSoft: "rgba(101, 74, 180, 0.12)",
   amber: "#95600B",
   // Light selected states use a tinted surface + deep foreground, not neon fills.
   expenseSelectedBg: "#FBE7EA",
-  expenseSelectedText: "#B83E50",
+  expenseSelectedText: "#DC3A45",
   incomeSelectedBg: "#DFF3E8",
-  incomeSelectedText: "#14714D",
+  incomeSelectedText: "#15803D",
   transferSelectedBg: "#E9E8FF",
   transferSelectedText: "#5147C7",
 };

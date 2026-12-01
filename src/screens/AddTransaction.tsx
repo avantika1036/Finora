@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Button, Chip, Empty, Field, IconTile, Label, Screen } from "../components/ui";
 import { useStore } from "../store";
@@ -116,10 +117,10 @@ export default function AddTransaction() {
   };
 
   if (data.accounts.length === 0) {
-    return <Screen><View style={{ flex: 1, justifyContent: "center", padding: 24 }}>
+    return <Screen><SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}><View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: 24 }}>
       <Empty icon="wallet-outline" title="Create an account first" body="Add an account to record income, expenses and transfers." />
       <Button title="Add account" onPress={() => nav.navigate("AddAccount")} />
-    </View></Screen>;
+    </View></SafeAreaView></Screen>;
   }
 
   return <Screen><ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">

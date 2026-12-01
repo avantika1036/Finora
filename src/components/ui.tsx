@@ -14,10 +14,14 @@ export const Screen = ({ children }: { children: React.ReactNode }) => {
         <Defs>
           <RadialGradient id="finoraGlowTeal" gradientUnits="userSpaceOnUse" cx={width * 0.95} cy={height * 0.03} r={width * 1.1}>
             <Stop offset="0" stopColor={c.glowTeal} stopOpacity={c.glowTealOpacity} />
+            <Stop offset="0.45" stopColor={c.glowTeal} stopOpacity={c.glowTealOpacity * 0.45} />
+            <Stop offset="0.75" stopColor={c.glowTeal} stopOpacity={c.glowTealOpacity * 0.12} />
             <Stop offset="1" stopColor={c.glowTeal} stopOpacity={0} />
           </RadialGradient>
           <RadialGradient id="finoraGlowIndigo" gradientUnits="userSpaceOnUse" cx={0} cy={height * 0.95} r={width * 0.95}>
             <Stop offset="0" stopColor={c.glowIndigo} stopOpacity={c.glowIndigoOpacity} />
+            <Stop offset="0.45" stopColor={c.glowIndigo} stopOpacity={c.glowIndigoOpacity * 0.45} />
+            <Stop offset="0.75" stopColor={c.glowIndigo} stopOpacity={c.glowIndigoOpacity * 0.12} />
             <Stop offset="1" stopColor={c.glowIndigo} stopOpacity={0} />
           </RadialGradient>
         </Defs>

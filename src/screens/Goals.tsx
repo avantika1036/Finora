@@ -23,7 +23,7 @@ export default function Goals() {
               <View style={{ flex: 1 }}><Text style={{ color: c.text, fontWeight: "700", fontSize: 15 }}>{goal.name}</Text><Text style={{ color: c.faint, fontSize: 11, marginTop: 3 }}>{goal.targetDate ? `Target ${goal.targetDate}` : "No target date"} · Tap to update</Text></View>
               <Text style={{ color: goal.color, fontWeight: "700", fontSize: 13 }}>{Math.round(pct)}%</Text>
             </View>
-            <View style={{ height: 9, borderRadius: 6, backgroundColor: c.cardAlt, overflow: "hidden" }}><View style={{ height: 9, width: `${pct}%`, backgroundColor: goal.color, borderRadius: 6 }}/></View>
+            <View style={{ height: 9, borderRadius: 6, backgroundColor: c.track, overflow: "hidden" }}><View style={{ height: 9, width: `${pct}%`, backgroundColor: goal.color, borderRadius: 6 }}/></View>
             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
               <Text style={[{ color: c.text, fontWeight: "700" }, num]}>{money(goal.savedAmount, data.currency)} saved</Text>
               <Text style={{ color: c.faint, fontSize: 12 }}>of {money(goal.targetAmount, data.currency)}</Text>
