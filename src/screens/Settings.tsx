@@ -316,5 +316,5 @@ export default function Settings() {
 }
 
 const PinInput = ({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) => (
-  <TextInput value={value} onChangeText={(v) => onChange(v.replace(/\D/g, "").slice(0, 6))} placeholder={placeholder} placeholderTextColor={c.faint} keyboardType="number-pad" secureTextEntry style={{ height: 50, borderRadius: 16, backgroundColor: btnBg, borderWidth: 1, borderColor: c.border, color: c.text, paddingHorizontal: 14, fontSize: 15 }}/>
+  <TextInput value={value} onChangeText={(v) => onChange(v.replace(/\D/g, "").slice(0, 6))} placeholder={placeholder} placeholderTextColor={c.faint} keyboardType="number-pad" secureTextEntry style={{ height: 50, borderRadius: 16, backgroundColor: c.cardAlt, borderWidth: 1, borderColor: c.border, color: c.text, paddingHorizontal: 14, fontSize: 15 }}/>
 );

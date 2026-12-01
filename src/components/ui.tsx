@@ -66,7 +66,7 @@ export const Button = ({ title, onPress, tone = "primary", disabled }: { title: 
     style={({ pressed }) => [
       tone === "primary" ? { borderRadius: r.md, overflow: "hidden" } : s.btn,
       tone === "ghost" && { backgroundColor: c.cardAlt, borderWidth: 1, borderColor: c.borderStrong },
-      tone === "danger" && { backgroundColor: c.negSoft, borderWidth: 1.4, borderColor: c.neg },
+      tone === "danger" && { backgroundColor: c.negSoft, borderWidth: 1.2, borderColor: c.neg },
       (pressed || disabled) && { opacity: 0.6 },
     ]}
   >
