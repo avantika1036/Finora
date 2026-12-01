@@ -25,7 +25,7 @@ export default function Settings() {
   const { data, themeMode, setThemeMode, setUnlocked, pinEnabled, setPinEnabled, biometricEnabled, setBiometricEnabled, reset, replaceData } = useStore();
   const scrollRef = useRef<any>(null);
   useScrollToTop(scrollRef);
-  const btnBg = getThemeMode() === "light" ? "#F4F8FC" : c.cardAlt;
+  const btnBg = getThemeMode() === "light" ? "#EBF0F8" : c.cardAlt;
   const [securityAction, setSecurityAction] = useState<"none" | "enable" | "change" | "disable">("none");
   const [currentPin, setCurrentPin] = useState("");
   const [newPin, setNewPin] = useState("");
