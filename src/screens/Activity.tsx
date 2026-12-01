@@ -99,7 +99,7 @@ export default function Activity() {
             <TextInput value={query} onChangeText={setQuery} placeholder="Search transactions" placeholderTextColor={c.faint}
               style={{ height: 46, borderRadius: 14, backgroundColor: getThemeMode() === "light" ? "#F5F8FC" : c.cardSoft, borderWidth: 1.5, borderColor: c.borderStrong, color: c.text, paddingHorizontal: 14, fontSize: 14 }} />
           </View>
-          <Pressable onPress={() => setFiltersOpen(true)} style={{ height: 46, paddingHorizontal: 14, borderRadius: 14, flexDirection: "row", alignItems: "center", gap: 7, backgroundColor: c.accentSoft, borderWidth: 1, borderColor: c.accent }}>
+          <Pressable onPress={() => setFiltersOpen(true)} style={{ height: 46, paddingHorizontal: 14, borderRadius: 14, flexDirection: "row", alignItems: "center", gap: 7, backgroundColor: getThemeMode() === "light" ? "#E2DFFA" : c.accentSoft, borderWidth: 1, borderColor: chipAccent }}>
             <Text style={{ color: c.text, fontWeight: "700", fontSize: 13 }}>Filters</Text>
             {(filter !== "all" || dateFilter !== "all" || accountFilter !== "all" || fromDate || toDate) ? <View style={{ backgroundColor: c.accent, borderRadius: 10, minWidth: 18, height: 18, alignItems: "center", justifyContent: "center" }}><Text style={{ color: "#fff", fontSize: 10, fontWeight: "800" }}>{Number(filter !== "all") + Number(dateFilter !== "all") + Number(accountFilter !== "all") + Number(!!(fromDate || toDate))}</Text></View> : null}
           </Pressable>

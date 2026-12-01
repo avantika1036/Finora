@@ -218,7 +218,7 @@ export default function Settings() {
         <View style={{ flexDirection: "row", gap: 10 }}>
           {([{ mode: "dark" as const, title: "Dark", icon: "moon" as const, description: "Midnight navy" }, { mode: "light" as const, title: "Light", icon: "sunny" as const, description: "Soft and bright" }]).map((option) => {
             const active = themeMode === option.mode;
-            return <Pressable key={option.mode} onPress={() => setThemeMode(option.mode)} accessibilityRole="button" accessibilityState={{ selected: active }} style={{ flex: 1, minHeight: 76, borderRadius: 16, padding: 12, gap: 6, backgroundColor: active ? c.accentSoft : btnBg, borderWidth: 1.5, borderColor: active ? c.accent : c.border, justifyContent: "center" }}>
+            return <Pressable key={option.mode} onPress={() => setThemeMode(option.mode)} accessibilityRole="button" accessibilityState={{ selected: active }} style={{ flex: 1, minHeight: 76, borderRadius: 16, padding: 12, gap: 6, backgroundColor: active ? (getThemeMode() === "light" ? "#EAE8FC" : c.accentSoft) : btnBg, borderWidth: 1.5, borderColor: active ? c.accent : c.border, justifyContent: "center" }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                 <Ionicons name={option.icon} size={18} color={active ? c.accent : c.muted}/>
                 <Text style={{ color: c.text, fontSize: 14, fontWeight: "700" }}>{option.title}</Text>
