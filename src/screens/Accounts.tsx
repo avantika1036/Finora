@@ -1,12 +1,12 @@
-import React from "react";
-import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import React, { useState } from "react";
+import { Alert, Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { Button, Card, Empty, IconTile, Screen } from "../components/ui";
 import { useStore } from "../store";
 import { money } from "../lib/format";
 import { cancelRecurringReminder } from "../lib/reminders";
-import { AccountType } from "../types";
+import { Account, AccountType } from "../types";
 import { c, num } from "../theme";
 
 export const typeMeta: Record<AccountType, { label: string; icon: string; color: string }> = {
@@ -18,7 +18,25 @@ export const typeMeta: Record<AccountType, { label: string; icon: string; color:
 
 export default function Accounts() {
   const nav = useNavigation<any>();
-  const { data, balanceOf, removeAccount } = useStore();
+  const { data, balanceOf, removeAccount, updateAccount } = useStore();
+  const [editing, setEditing] = useState<Account | null>(null);
+  const [thresholdInput, setThresholdInput] = useState("");
+
+  const openEditor = (account: Account) => {
+    setEditing(account);
+    setThresholdInput(account.lowBalanceThreshold ? String(account.lowBalanceThreshold) : "");
+  };
+
+  const saveThreshold = () => {
+    if (!editing) return;
+    const parsed = thresholdInput.trim() ? Number(thresholdInput.replace(",", ".")) : undefined;
+    if (parsed !== undefined && (!Number.isFinite(parsed) || parsed <= 0)) {
+      Alert.alert("Invalid amount", "Enter a positive number, or clear the field to disable the alert.");
+      return;
+    }
+    updateAccount(editing.id, { lowBalanceThreshold: parsed });
+    setEditing(null);
+  };
 
   const confirmDelete = (id: string, name: string) =>
     Alert.alert(`Delete ${name}?`, "Transactions, linked transfers and recurring schedules using this account will also be removed.", [
@@ -45,6 +63,7 @@ export default function Accounts() {
                   {list.map((a, i) => (
                     <Pressable
                       key={a.id}
+                      onPress={() => openEditor(a)}
                       onLongPress={() => confirmDelete(a.id, a.name)}
                       style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: c.border }}
                     >
@@ -57,10 +76,35 @@ export default function Accounts() {
               </View>
             );
           })}
-          {data.accounts.length > 0 && <Text style={{ color: c.faint, fontSize: 12, textAlign: "center" }}>Press and hold an account to delete it</Text>}
+          {data.accounts.length > 0 && null}
           <Button title="Add account" tone={data.accounts.length ? "ghost" : "primary"} onPress={() => nav.navigate("AddAccount")} />
+          <Text style={{ color: c.faint, fontSize: 11, textAlign: "center" }}>Tap an account to set a low-balance alert · Press and hold to delete</Text>
         </ScrollView>
       </SafeAreaView>
+      <Modal visible={!!editing} transparent animationType="slide" onRequestClose={() => setEditing(null)}>
+        <View style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(2,10,18,0.64)" }}>
+          <Pressable onPress={() => setEditing(null)} style={{ flex: 1 }}/>
+          <View style={{ backgroundColor: c.bgTop, borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 20, borderWidth: 1, borderColor: c.border, gap: 14 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+              <Text style={{ color: c.text, fontSize: 18, fontWeight: "800" }}>{editing?.name}</Text>
+              <Pressable onPress={() => setEditing(null)}><Text style={{ color: c.muted, fontSize: 24 }}>×</Text></Pressable>
+            </View>
+            <Text style={{ color: c.muted, fontSize: 12 }}>Get a notification (once a day) when this account's balance drops below the amount below. Leave empty to disable.</Text>
+            <TextInput
+              value={thresholdInput}
+              onChangeText={setThresholdInput}
+              placeholder={`Amount in ${editing?.currency || data.currency}`}
+              placeholderTextColor={c.faint}
+              keyboardType="decimal-pad"
+              style={{ height: 50, borderRadius: 14, backgroundColor: c.cardAlt, borderWidth: 1, borderColor: c.border, color: c.text, paddingHorizontal: 14, fontSize: 15 }}
+            />
+            <View style={{ flexDirection: "row", gap: 10 }}>
+              {editing?.lowBalanceThreshold ? <Button title="Clear alert" tone="danger" onPress={() => { updateAccount(editing.id, { lowBalanceThreshold: undefined }); setEditing(null); }}/> : null}
+              <Button title="Save" onPress={saveThreshold} />
+            </View>
+          </View>
+        </View>
+      </Modal>
     </Screen>
   );
 }

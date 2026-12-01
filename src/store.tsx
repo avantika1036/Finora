@@ -10,7 +10,7 @@ import { migrateLegacySpendy } from "./lib/migration";
 import { deleteAllStoredReceipts, deleteStoredReceipt } from "./lib/receipts";
 import { deduplicateImportedTransactions } from "./lib/csvImport";
 import { decryptVaultJson, ENCRYPTED_DATA_KEY, LEGACY_FINORA_DATA_KEY, migratePlaintextToEncryptedVault, persistEncryptedVault, removeLegacySpendyKeys } from "./lib/secureData";
-import { notifyBudgetAlert, syncRecurringReminders } from "./lib/reminders";
+import { checkGoalNudges, checkLowBalance, notifyBudgetAlert, syncRecurringReminders, syncWeeklySummary } from "./lib/reminders";
 
 const LOCK_AFTER_MS = 30_000;
 const THEME_MODE_KEY = "@finora_theme_mode";
@@ -111,6 +111,7 @@ type Ctx = {
   setPinEnabled: (v: boolean) => void;
   setBiometricEnabled: (v: boolean) => Promise<void>;
   addAccount: (a: Omit<Account, "id">) => void;
+  updateAccount: (id: string, patch: Partial<Account>) => void;
   removeAccount: (id: string) => void;
   addTxn: (t: NewTxn) => void;
   updateTxn: (id: string, t: NewTxn) => void;
@@ -222,6 +223,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     void syncRecurringReminders(data.recurring).catch(() => undefined);
   }, [data.recurring, ready, storageError]);
 
+  // Weekly spending summary, refreshed whenever ledger data changes.
+  useEffect(() => {
+    if (!ready || storageError) return;
+    void syncWeeklySummary({ txns: data.txns, accounts: data.accounts, currency: data.currency, exchangeRates: data.exchangeRates }).catch(() => undefined);
+  }, [data.txns, data.accounts, data.currency, data.exchangeRates, ready, storageError]);
+
+  // Weekly goal pace nudges and daily low-balance alerts.
+  useEffect(() => {
+    if (!ready || storageError) return;
+    void checkGoalNudges(data.goals, data.currency).catch(() => undefined);
+    void checkLowBalance(data.accounts.map((a) => ({ id: a.id, name: a.name, balance: balanceOf(a), currency: a.currency || data.currency, threshold: a.lowBalanceThreshold }))).catch(() => undefined);
+  }, [data.goals, data.accounts, data.txns, data.currency, ready, storageError]);
+
   // Notify once per budget per month when spending crosses the limit.
   const alertedBudgets = useRef<Set<string>>(new Set());
   useEffect(() => {
@@ -275,6 +289,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       return unique.length;
     },
     addAccount: (account) => setData((d) => ({ ...d, accounts: [...d.accounts, { ...account, id: uid(), createdAt: new Date().toISOString() }] })),
+    updateAccount: (id, patch) => setData((d) => ({ ...d, accounts: d.accounts.map((a) => a.id === id ? { ...a, ...patch } : a) })),
     removeAccount: (id) => {
       data.txns.filter((t) => t.accountId === id || t.toAccountId === id).forEach((t) => { if (t.receipt?.uri) void deleteStoredReceipt(t.receipt.uri); });
       setData((d) => ({

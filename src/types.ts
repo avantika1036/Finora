@@ -1,5 +1,5 @@
 export type AccountType = "cash" | "bank" | "savings" | "debt";
-export type Account = { id: string; name: string; type: AccountType; opening: number; currency?: string; createdAt?: string };
+export type Account = { id: string; name: string; type: AccountType; opening: number; currency?: string; createdAt?: string; lowBalanceThreshold?: number };
 
 export type ReceiptAttachment = {
   uri: string;
