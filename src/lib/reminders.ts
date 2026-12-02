@@ -2,7 +2,7 @@ import * as Notifications from "expo-notifications";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
 import { Account, Goal, RecurringItem, Txn } from "../types";
-import { convertToBase } from "./finance";
+import { txnToBase } from "./finance";
 import { c } from "../theme";
 import { money } from "./format";
 
@@ -163,8 +163,8 @@ export async function syncWeeklySummary(data: { txns: Txn[]; accounts: Account[]
     const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
     const accountMap = new Map(data.accounts.map((a) => [a.id, a]));
     const recent = data.txns.filter((t) => new Date(t.date).getTime() >= weekAgo);
-    const spent = recent.filter((t) => t.kind === "expense").reduce((sum, t) => sum + convertToBase(t.amount, accountMap.get(t.accountId)?.currency || data.currency, data.currency, data.exchangeRates), 0);
-    const earned = recent.filter((t) => t.kind === "income").reduce((sum, t) => sum + convertToBase(t.amount, accountMap.get(t.accountId)?.currency || data.currency, data.currency, data.exchangeRates), 0);
+    const spent = recent.filter((t) => t.kind === "expense").reduce((sum, t) => sum + txnToBase(t, accountMap.get(t.accountId), data.currency, data.exchangeRates), 0);
+    const earned = recent.filter((t) => t.kind === "income").reduce((sum, t) => sum + txnToBase(t, accountMap.get(t.accountId), data.currency, data.exchangeRates), 0);
     if (!spent && !earned) return;
 
     const next = new Date();

@@ -7,7 +7,7 @@ import { Button, Card, Delta, Empty, IconTile, Label, Screen, Sparkline } from "
 import { monthlySpendForCategory, netWorthSeries, useStore } from "../store";
 import { dateKey, day, greeting, money, monthKey } from "../lib/format";
 import { c, getThemeMode, num } from "../theme";
-import { convertToBase } from "../lib/finance";
+import { txnToBase } from "../lib/finance";
 
 export default function Dashboard() {
   const nav = useNavigation<any>();
@@ -28,7 +28,7 @@ export default function Dashboard() {
   const currentMonth = monthKey(now);
   const month = data.txns.filter((t) => dateKey(new Date(t.date)).slice(0, 7) === currentMonth);
   const accountMap = new Map(data.accounts.map((account) => [account.id, account]));
-  const baseValue = (txn: typeof data.txns[number]) => convertToBase(txn.amount, accountMap.get(txn.accountId)?.currency || data.currency, data.currency, data.exchangeRates);
+  const baseValue = (txn: typeof data.txns[number]) => txnToBase(txn, accountMap.get(txn.accountId), data.currency, data.exchangeRates);
   const income = month.filter((t) => t.kind === "income").reduce((s, t) => s + baseValue(t), 0);
   const expenses = month.filter((t) => t.kind === "expense").reduce((s, t) => s + baseValue(t), 0);
   const topCategories = data.categories.map((cat) => ({ cat, total: month.filter((t) => t.kind === "expense" && t.categoryId === cat.id).reduce((s, t) => s + baseValue(t), 0) })).filter((x) => x.total > 0).sort((a, b) => b.total - a.total).slice(0, 4);

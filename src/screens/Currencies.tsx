@@ -20,7 +20,8 @@ const CURRENCIES = [
 const validRate = (value: number) => Number.isFinite(value) && value > 0;
 
 export default function Currencies() {
-  const { data, setCurrency, setExchangeRate } = useStore();
+  const { data, setCurrency, setExchangeRate, refreshRates } = useStore();
+  const [refreshing, setRefreshing] = useState(false);
   const usedCurrencies = useMemo(
     () => [...new Set(data.accounts.map((account) => account.currency || data.currency))].filter((code) => code !== data.currency).sort(),
     [data.accounts, data.currency],
@@ -66,6 +67,13 @@ export default function Currencies() {
 
   const missing = usedCurrencies.filter((code) => !validRate(data.exchangeRates[code]));
 
+  const refresh = async () => {
+    setRefreshing(true);
+    const ok = await refreshRates();
+    setRefreshing(false);
+    if (!ok) Alert.alert("Could not refresh rates", "Check your internet connection and try again. Your existing rates are unchanged.");
+  };
+
   return <Screen>
     <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48, gap: 14 }} keyboardShouldPersistTaps="handled">
@@ -88,8 +96,10 @@ export default function Currencies() {
         <Card style={{ gap: 12 }}>
           <View style={{ gap: 4 }}>
             <Label>Exchange rates</Label>
-            <Text style={{ color: c.muted, fontSize: 12, lineHeight: 18 }}>Enter how much one unit of each account currency is worth in {data.currency}. Rates are manual; Finora does not fetch live market rates.</Text>
+            <Text style={{ color: c.muted, fontSize: 12, lineHeight: 18 }}>Enter how much one unit of each account currency is worth in {data.currency}. Rates refresh automatically once a day when online — you can also refresh manually or override any rate below.</Text>
+            {data.ratesUpdatedAt ? <Text style={{ color: c.faint, fontSize: 11 }}>Last auto-refresh: {new Date(data.ratesUpdatedAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</Text> : null}
           </View>
+          <Button title={refreshing ? "Refreshing…" : "Refresh rates now"} tone="ghost" onPress={() => { void refresh(); }}/>
 
           {usedCurrencies.length === 0 ? (
             <View style={{ backgroundColor: c.cardAlt, borderRadius: r.md, borderWidth: 1, borderColor: c.border, padding: 14, gap: 5 }}>

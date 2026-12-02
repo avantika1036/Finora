@@ -28,7 +28,7 @@ export default function AddAccount() {
   };
   return <Screen><ScrollView contentContainerStyle={{ padding: 20 }} keyboardShouldPersistTaps="handled">
     <Field label="Account name" value={name} onChangeText={setName} placeholder="e.g. Current account" autoFocus/>
-    <Label>Type</Label><View style={{ flexDirection: "row", flexWrap: "wrap", marginBottom: 16 }}>{(Object.keys(typeMeta) as AccountType[]).map((t) => <Chip key={t} label={typeMeta[t].label.replace(/s$/, "")} active={type === t} onPress={() => setType(t)}/>)}</View>
+    <Label>Type</Label><View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>{(Object.keys(typeMeta) as AccountType[]).map((t) => <Chip key={t} label={typeMeta[t].label.replace(/s$/, "")} active={type === t} onPress={() => setType(t)}/>)}</View>
     <Label>Account currency</Label><View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 8 }}>{CURRENCIES.map((code) => <Chip key={code} label={code} active={currency === code} onPress={() => setCurrency(code)}/>)}</View>
     <Text style={{ color: c.faint, fontSize: 11, lineHeight: 16, marginBottom: 14 }}>Balances are kept in this currency. Finora converts totals into {data.currency} only when you add an exchange rate in Settings.</Text>
     <Field label={type === "debt" ? `Amount owed (${currency})` : `Current balance (${currency})`} value={opening} onChangeText={setOpening} placeholder="0.00" keyboardType="decimal-pad"/>

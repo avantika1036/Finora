@@ -19,6 +19,15 @@ export function convertBetweenCurrencies(amount: number, fromCurrency: string, t
   return amount * fromRate / toRate;
 }
 
+/** Converts a transaction amount to base currency, preferring the rate snapshotted at entry time. */
+export function txnToBase(txn: Txn, account: Account | undefined, baseCurrency: string, rates: Record<string, number> = {}) {
+  const snapshot = Number(txn.rateToBase);
+  const effective = Number.isFinite(snapshot) && snapshot > 0
+    ? snapshot
+    : rateToBase(account?.currency, baseCurrency, rates);
+  return txn.amount * effective;
+}
+
 /** Current ledger balance for one account, including transfers and cross-currency destination amounts. */
 export function calculateAccountBalance(account: Account, txns: Txn[]) {
   return txns.reduce((balance, txn) => {
@@ -64,7 +73,7 @@ export function calculateMonthlyCategorySpend(
   const accountMap = new Map(accounts.map((account) => [account.id, account]));
   return txns
     .filter((txn) => txn.kind === "expense" && txn.categoryId === categoryId && dateKey(new Date(txn.date)).slice(0, 7) === month)
-    .reduce((sum, txn) => sum + convertToBase(txn.amount, accountMap.get(txn.accountId)?.currency || baseCurrency, baseCurrency, rates), 0);
+    .reduce((sum, txn) => sum + txnToBase(txn, accountMap.get(txn.accountId), baseCurrency, rates), 0);
 }
 
 export function calculateBudgetProgress(budget: Budget, txns: Txn[], accounts: Account[] = [], baseCurrency = "INR", rates: Record<string, number> = {}) {

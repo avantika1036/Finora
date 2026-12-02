@@ -1,5 +1,5 @@
 import { Account, Category, Txn } from "../types";
-import { convertToBase } from "./finance";
+import { txnToBase } from "./finance";
 import { dateKey } from "./format";
 
 export type PeriodTotals = { income: number; expense: number; net: number; count: number };
@@ -14,8 +14,7 @@ export function transactionsInRange(txns: Txn[], from: string, to: string) {
 }
 
 function amountInBase(txn: Txn, accountMap: Map<string, Account>, baseCurrency: string, rates: Record<string, number>) {
-  const currency = accountMap.get(txn.accountId)?.currency || baseCurrency;
-  return convertToBase(txn.amount, currency, baseCurrency, rates);
+  return txnToBase(txn, accountMap.get(txn.accountId), baseCurrency, rates);
 }
 
 export function summarizeRange(txns: Txn[], from: string, to: string, context: FxContext = {}): PeriodTotals {

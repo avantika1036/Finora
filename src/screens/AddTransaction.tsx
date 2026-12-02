@@ -117,7 +117,7 @@ export default function AddTransaction() {
   };
 
   if (data.accounts.length === 0) {
-    return <Screen><SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}><View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: 24 }}>
+    return <Screen><SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}><View style={{ flex: 1, justifyContent: "center", padding: 24, gap: 28 }}>
       <Empty icon="wallet-outline" title="Create an account first" body="Add an account to record income, expenses and transfers." />
       <Button title="Add account" onPress={() => nav.navigate("AddAccount")} />
     </View></SafeAreaView></Screen>;

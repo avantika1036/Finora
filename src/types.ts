@@ -29,6 +29,8 @@ export type Txn = {
   categoryId: string;
   kind: TransactionKind;
   amount: number;
+  /** Exchange rate snapshot (base-currency units per 1 account-currency unit) captured when the txn was saved. */
+  rateToBase?: number;
   note: string;
   date: string;
   receipt?: ReceiptAttachment;
@@ -62,6 +64,8 @@ export type Data = {
   /** Reporting/display currency. Exchange rates express 1 unit of foreign currency in this base currency. */
   currency: string;
   exchangeRates: Record<string, number>;
+  /** ISO timestamp of the last successful automatic rate refresh. */
+  ratesUpdatedAt?: string;
   /** Optional display name shown in the home greeting. Stored inside the encrypted vault. */
   displayName?: string;
 };
