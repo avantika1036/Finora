@@ -2,7 +2,7 @@
   "expo": {
     "name": "Finora",
     "slug": "finora",
-    "version": "1.8.2",
+    "version": "1.8.3",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",
