@@ -407,4 +407,4 @@ No — by design. Local-first means local-only. Encrypted backup files are the m
 
 ## License
 
-MIT — see [LICENSE](LICENSE) if present, otherwise all rights reserved by the author.
+MIT — see [LICENSE](LICENSE) for the full text.
